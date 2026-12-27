@@ -4,18 +4,32 @@
   inputs = {
     flake-parts.url = "github:hercules-ci/flake-parts";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    treefmt-nix.url = "github:numtide/treefmt-nix";
-    treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
     inputs@{ self, flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
-        ./nix/formatter.nix
-        ./nix/devshells.nix
+        inputs.flake-parts.flakeModules.partitions
         ./flake-module.nix
       ];
+
+      # Outputs are only evaluated when the named partition is loaded.
+      # Consumers of this flake as a dependency do not see these inputs.
+      partitionedAttrs.checks = "ci";
+      partitionedAttrs.formatter = "ci";
+      partitionedAttrs.devShells = "dev";
+
+      # CI partition: inputs needed by `nix fmt` and `nix flake check`.
+      partitions.ci = {
+        extraInputsFlake = ./nix/ci;
+        module.imports = [ ./nix/ci/formatter.nix ];
+      };
+
+      # Dev partition: everything needed interactively by `nix develop`.
+      partitions.dev = {
+        module.imports = [ ./nix/dev/devshells.nix ];
+      };
       systems = [
         "x86_64-linux"
         "aarch64-linux"
