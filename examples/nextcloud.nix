@@ -18,5 +18,5 @@
   services.nextcloud.hostName = "example";
   services.postgresql.enable = true;
 
-services.nextcloud.config.adminpassFile = pkgs.writeText "password" "secret";
+  services.nextcloud.config.adminpassFile = "${pkgs.writeText "password" "secret"}";
 }

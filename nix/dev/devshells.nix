@@ -18,9 +18,6 @@
         default = pkgs.mkShell {
           packages = [
             self'.formatter.outPath
-            pkgs.jetbrains.rust-rover
-            pkgs.rustup
-            pkgs.cargo-insta
           ];
         };
       };
